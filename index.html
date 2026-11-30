@@ -28,7 +28,7 @@ button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid v
 <details><summary>How to update flashcards after a lesson</summary><p>Replace the repository's <code>index.html</code> with the updated file. Keep the same website address and browser to preserve your review marks. Your ✓/× marks are stored in this browser, not on GitHub.</p><p class="small">This page is public when published through GitHub Pages. Do not include private information.</p></details>
 </main><script>
 'use strict';
-// Sunday, 29 November 2026: 34 original cards + 25 new cards. Original IDs are unchanged.
+// Monday, 30 November 2026: 84 cards. All previous card IDs and storage key retained.
 const cards = [
   {
     "id": "cafe-coffee",
@@ -385,6 +385,156 @@ const cards = [
     "topic": "Shopping",
     "en": "We have",
     "pl": "Mamy"
+  },
+  {
+    "id": "shop-want-this",
+    "topic": "Shopping",
+    "en": "I’d like this, please.",
+    "pl": "Poproszę to."
+  },
+  {
+    "id": "shop-bread-please",
+    "topic": "Shopping",
+    "en": "Bread, please.",
+    "pl": "Poproszę chleb."
+  },
+  {
+    "id": "shop-card",
+    "topic": "Shopping",
+    "en": "By card, please.",
+    "pl": "Kartą, proszę."
+  },
+  {
+    "id": "shop-receipt",
+    "topic": "Shopping",
+    "en": "A receipt, please.",
+    "pl": "Paragon, proszę."
+  },
+  {
+    "id": "shop-bag-needed",
+    "topic": "Shopping",
+    "en": "Do you need a bag?",
+    "pl": "Torba potrzebna?"
+  },
+  {
+    "id": "shop-receipt-needed",
+    "topic": "Shopping",
+    "en": "Do you need a receipt?",
+    "pl": "Paragon potrzebny?"
+  },
+  {
+    "id": "shop-paper-plastic",
+    "topic": "Shopping",
+    "en": "Plastic or paper? (bags)",
+    "pl": "Plastikowa czy papierowa?"
+  },
+  {
+    "id": "shop-plastic-bag",
+    "topic": "Shopping",
+    "en": "Plastic bag",
+    "pl": "Plastikowa torba"
+  },
+  {
+    "id": "shop-paper-bag",
+    "topic": "Shopping",
+    "en": "Paper bag",
+    "pl": "Papierowa torba"
+  },
+  {
+    "id": "shop-paper-bag-please",
+    "topic": "Shopping",
+    "en": "A paper bag, please.",
+    "pl": "Poproszę papierową torbę."
+  },
+  {
+    "id": "shop-no-thanks",
+    "topic": "Shopping",
+    "en": "No, thank you.",
+    "pl": "Nie, dziękuję."
+  },
+  {
+    "id": "shop-no-thats-all",
+    "topic": "Shopping",
+    "en": "No, that’s everything.",
+    "pl": "Nie, to wszystko."
+  },
+  {
+    "id": "shop-help",
+    "topic": "Shopping",
+    "en": "How can I help you?",
+    "pl": "W czym mogę pomóc?"
+  },
+  {
+    "id": "shop-which-exactly",
+    "topic": "Shopping",
+    "en": "What exactly?",
+    "pl": "Co dokładnie?"
+  },
+  {
+    "id": "shop-just-getting",
+    "topic": "Shopping",
+    "en": "I’ll get that for you.",
+    "pl": "Już podaję."
+  },
+  {
+    "id": "shop-three-zloty",
+    "topic": "Prices",
+    "en": "Three złoty",
+    "pl": "Trzy złote"
+  },
+  {
+    "id": "shop-total-three",
+    "topic": "Prices",
+    "en": "Three złoty in total.",
+    "pl": "Razem trzy złote."
+  },
+  {
+    "id": "shop-pay-card-question",
+    "topic": "Shopping",
+    "en": "Paying by card, yes?",
+    "pl": "Płatność kartą, tak?"
+  },
+  {
+    "id": "shop-terminal",
+    "topic": "Shopping",
+    "en": "Here’s the card machine.",
+    "pl": "Oto terminal."
+  },
+  {
+    "id": "shop-done",
+    "topic": "Shopping",
+    "en": "All done.",
+    "pl": "Gotowe."
+  },
+  {
+    "id": "shop-okay",
+    "topic": "Everyday Polish",
+    "en": "Okay / all right.",
+    "pl": "Dobrze."
+  },
+  {
+    "id": "shop-moment",
+    "topic": "Shopping",
+    "en": "One moment, please.",
+    "pl": "Chwileczkę, proszę."
+  },
+  {
+    "id": "shop-how-much",
+    "topic": "Prices",
+    "en": "How much? (short question)",
+    "pl": "Ile?"
+  },
+  {
+    "id": "shop-yes-receipt",
+    "topic": "Shopping",
+    "en": "Yes, a receipt, please.",
+    "pl": "Tak, paragon, proszę."
+  },
+  {
+    "id": "shop-coffee-to-go",
+    "topic": "Cafés",
+    "en": "A coffee with milk to go, please.",
+    "pl": "Poproszę kawę z mlekiem na wynos."
   }
 ];
 const $ = id => document.getElementById(id);
