@@ -13,41 +13,45 @@ button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--bor
 button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.filters button[aria-pressed=true]{background:var(--accent);color:#09232a;border-color:var(--accent)}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.progress{color:var(--muted);font-weight:650}
 .flashcard{width:100%;min-height:305px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 22px;background:var(--panel);border:2px solid var(--border);border-radius:22px;box-shadow:0 15px 34px #0003;transition:background .15s}
-.flashcard:hover{background:var(--panel2)}.flashcard .side{font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;font-weight:800}.flashcard .word{font-size:clamp(1.65rem,5.3vw,2.5rem);font-weight:800;line-height:1.27;margin:20px 0;overflow-wrap:anywhere}.flashcard .hint{font-size:.88rem;color:var(--muted);font-weight:500}.pronunciation{color:var(--muted);font-size:1rem;margin-top:-3px}
+.flashcard:hover{background:var(--panel2)}.flashcard .side{font-size:.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:.13em;font-weight:800}.flashcard .word{font-size:clamp(1.65rem,5.3vw,2.5rem);font-weight:800;line-height:1.27;margin:20px 0;overflow-wrap:anywhere}.flashcard .hint{font-size:.88rem;color:var(--muted);font-weight:500}.pronunciation{color:#fff;font-size:1.12rem;margin-top:-3px;font-weight:650;line-height:1.5}#audioStatus{margin:9px 0 0;color:#c2d2e5}.actions button:disabled{opacity:.45;cursor:default}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.actions button{flex:1;min-width:110px}.primary{background:var(--accent);color:#08232a;border-color:var(--accent)}.missed{border-color:#eaa69f}.known{border-color:#92dcc7}
 .stats{margin-top:18px;background:#111e30;border:1px solid var(--border);border-radius:13px;padding:12px 15px;color:var(--muted);font-size:.94rem}details{margin-top:18px;background:#111e30;border:1px solid var(--border);border-radius:13px;padding:13px 16px}summary{cursor:pointer;font-weight:800}details p{padding-top:11px}code{color:#c3f7e9}.small{font-size:.85rem}@media(max-width:480px){main{padding-top:22px}.flashcard{min-height:270px}.actions button{min-width:calc(50% - 7px)}}
 </style></head><body><main>
 <div class="eyebrow">Learn Polish • One deck, many topics</div><h1>Road to Poland</h1>
-<p>Read the English. Say the Polish answer aloud before flipping.</p>
+<p>Read the English, try the Polish answer, then flip to see its pronunciation. Tap Hear Polish to listen.</p>
 <nav class="filters" aria-label="Flashcard topics" id="filters"></nav>
 <div class="toolbar"><span id="progress" class="progress" aria-live="polite"></span><button id="reviewMissed">Review missed</button></div>
 <button type="button" class="flashcard" id="card" aria-label="Flashcard, tap to reveal answer"><span class="side" id="side">English prompt</span><span class="word" id="word"></span><span class="pronunciation" id="pronunciation"></span><span class="hint" id="hint">Tap to reveal Polish</span></button>
 <div class="actions"><button id="previous" aria-label="Previous card">← Previous</button><button id="flip" class="primary">Show answer</button><button id="next" aria-label="Next card">Next →</button></div>
+<div class="actions"><button id="listen" type="button">🔊 Hear Polish</button><button id="slowListen" type="button">🐢 Hear slowly</button></div>
+<p id="audioStatus" class="small" role="status" aria-live="polite">Audio uses your browser’s Polish voice, if installed.</p>
 <div class="actions"><button id="again" class="missed">× Need practice</button><button id="gotIt" class="known">✓ I knew it</button><button id="shuffle">Shuffle</button></div>
 <div id="stats" class="stats" aria-live="polite"></div>
 <details><summary>How to update flashcards after a lesson</summary><p>Replace the repository's <code>index.html</code> with the updated file. Keep the same website address and browser to preserve your review marks. Your ✓/× marks are stored in this browser, not on GitHub.</p><p class="small">This page is public when published through GitHub Pages. Do not include private information.</p></details>
 </main><script>
 'use strict';
-// Thursday, 3 December 2026: 99 cards. Previous card IDs and storage key retained.
+// Thursday, 3 December 2026: 99 cards, phonetics on every card and Polish speech buttons. Previous card IDs and storage key retained.
 const cards = [
   {
     "id": "cafe-coffee",
     "topic": "Cafés",
     "en": "A coffee with milk, please.",
-    "pl": "Poproszę kawę z mlekiem."
+    "pl": "Poproszę kawę z mlekiem.",
+    "pron": "poh-PROH-sheh KAH-veh z MLEH-kyem."
   },
   {
     "id": "cafe-plain",
     "topic": "Cafés",
     "en": "A croissant, please.",
-    "pl": "Poproszę rogalik."
+    "pl": "Poproszę rogalik.",
+    "pron": "poh-PROH-sheh roh-GAH-leek."
   },
   {
     "id": "cafe-almond",
     "topic": "Cafés",
     "en": "An almond croissant, please.",
     "pl": "Poproszę rogalik migdałowy.",
-    "pron": "roh-GAH-leek meeg-dah-WOH-vih"
+    "pron": "poh-PROH-sheh roh-GAH-leek meeg-dah-WOH-vih."
   },
   {
     "id": "cafe-carrot",
@@ -60,571 +64,666 @@ const cards = [
     "id": "cafe-to-go",
     "topic": "Cafés",
     "en": "To go / takeaway",
-    "pl": "Na wynos"
+    "pl": "Na wynos",
+    "pron": "nah VIH-noss"
   },
   {
     "id": "cafe-here",
     "topic": "Cafés",
     "en": "For here / eat in",
-    "pl": "Na miejscu"
+    "pl": "Na miejscu",
+    "pron": "nah MYEY-stsoo"
   },
   {
     "id": "cafe-which",
     "topic": "Cafés",
     "en": "For here or to go?",
-    "pl": "Na miejscu czy na wynos?"
+    "pl": "Na miejscu czy na wynos?",
+    "pron": "nah MYEY-stsoo chih nah VIH-noss?"
   },
   {
     "id": "cafe-what",
     "topic": "Cafés",
     "en": "What can I get you?",
-    "pl": "Co podać?"
+    "pl": "Co podać?",
+    "pron": "tsoh POH-datch?"
   },
   {
     "id": "cafe-more",
     "topic": "Cafés",
     "en": "Anything else?",
-    "pl": "Coś jeszcze?"
+    "pl": "Coś jeszcze?",
+    "pron": "tsohsh YESH-cheh?"
   },
   {
     "id": "cafe-yes",
     "topic": "Cafés",
     "en": "Yes, please.",
-    "pl": "Tak, poproszę."
+    "pl": "Tak, poproszę.",
+    "pron": "tahk, poh-PROH-sheh."
   },
   {
     "id": "cafe-finished",
     "topic": "Cafés",
     "en": "No, thank you. That's everything.",
-    "pl": "Nie, dziękuję, to wszystko."
+    "pl": "Nie, dziękuję, to wszystko.",
+    "pron": "nyeh, jen-KOO-yeh, toh FSHIH-stkoh."
   },
   {
     "id": "cafe-bye",
     "topic": "Cafés",
     "en": "Thank you, goodbye.",
-    "pl": "Dziękuję, do widzenia."
+    "pl": "Dziękuję, do widzenia.",
+    "pron": "jen-KOO-yeh, doh vee-DZEH-nya."
   },
   {
     "id": "price-howmuch",
     "topic": "Prices",
     "en": "How much does it cost?",
-    "pl": "Ile kosztuje?"
+    "pl": "Ile kosztuje?",
+    "pron": "EE-leh koh-SHTOO-yeh?"
   },
   {
     "id": "price-carrot",
     "topic": "Prices",
     "en": "How much is the carrot cake?",
-    "pl": "Ile kosztuje ciasto marchewkowe?"
+    "pl": "Ile kosztuje ciasto marchewkowe?",
+    "pron": "EE-leh koh-SHTOO-yeh CHAS-toh mar-hef-KOH-veh?"
   },
   {
     "id": "price-almond",
     "topic": "Prices",
     "en": "How much is the almond croissant?",
-    "pl": "Ile kosztuje rogalik migdałowy?"
+    "pl": "Ile kosztuje rogalik migdałowy?",
+    "pron": "EE-leh koh-SHTOO-yeh roh-GAH-leek meeg-dah-WOH-vih?"
   },
   {
     "id": "price-eight",
     "topic": "Prices",
     "en": "Eight złoty",
-    "pl": "Osiem złotych"
+    "pl": "Osiem złotych",
+    "pron": "OH-shem ZWOH-tihkh"
   },
   {
     "id": "price-ten",
     "topic": "Prices",
     "en": "Ten złoty",
-    "pl": "Dziesięć złotych"
+    "pl": "Dziesięć złotych",
+    "pron": "JYEH-shyench ZWOH-tihkh"
   },
   {
     "id": "price-twelve",
     "topic": "Prices",
     "en": "Twelve złoty",
-    "pl": "Dwanaście złotych"
+    "pl": "Dwanaście złotych",
+    "pron": "dvah-NAH-shcheh ZWOH-tihkh"
   },
   {
     "id": "price-twentytwo",
     "topic": "Prices",
     "en": "Twenty-two złoty",
-    "pl": "Dwadzieścia dwa złote"
+    "pl": "Dwadzieścia dwa złote",
+    "pron": "dvah-JYESH-cha dvah ZWOH-teh"
   },
   {
     "id": "directions-straight",
     "topic": "Directions",
     "en": "Straight ahead",
-    "pl": "Prosto"
+    "pl": "Prosto",
+    "pron": "PROH-stoh"
   },
   {
     "id": "directions-left",
     "topic": "Directions",
     "en": "To the left",
-    "pl": "W lewo"
+    "pl": "W lewo",
+    "pron": "f LEH-voh"
   },
   {
     "id": "directions-right",
     "topic": "Directions",
     "en": "To the right",
-    "pl": "W prawo"
+    "pl": "W prawo",
+    "pron": "f PRAH-voh"
   },
   {
     "id": "directions-then",
     "topic": "Directions",
     "en": "Then",
-    "pl": "Potem"
+    "pl": "Potem",
+    "pron": "POH-tem"
   },
   {
     "id": "directions-straight-left",
     "topic": "Directions",
     "en": "Straight ahead, then left",
-    "pl": "Prosto, potem w lewo"
+    "pl": "Prosto, potem w lewo",
+    "pron": "PROH-stoh, POH-tem f LEH-voh"
   },
   {
     "id": "directions-right-straight",
     "topic": "Directions",
     "en": "Right, then straight ahead",
-    "pl": "W prawo, potem prosto"
+    "pl": "W prawo, potem prosto",
+    "pron": "f PRAH-voh, POH-tem PROH-stoh"
   },
   {
     "id": "directions-straight-right",
     "topic": "Directions",
     "en": "Straight ahead, then right",
-    "pl": "Prosto, potem w prawo"
+    "pl": "Prosto, potem w prawo",
+    "pron": "PROH-stoh, POH-tem f PRAH-voh"
   },
   {
     "id": "directions-where",
     "topic": "Directions",
     "en": "Where is the station?",
-    "pl": "Gdzie jest dworzec?"
+    "pl": "Gdzie jest dworzec?",
+    "pron": "gjeh yest DVOH-zhets?"
   },
   {
     "id": "directions-bathroom",
     "topic": "Directions",
     "en": "Where is the bathroom?",
-    "pl": "Gdzie jest łazienka?"
+    "pl": "Gdzie jest łazienka?",
+    "pron": "gjeh yest wah-ZYEN-kah?"
   },
   {
     "id": "everyday-hi",
     "topic": "Everyday",
     "en": "Hi!",
-    "pl": "Cześć!"
+    "pl": "Cześć!",
+    "pron": "cheshch!"
   },
   {
     "id": "everyday-name",
     "topic": "Everyday",
     "en": "My name is Matt.",
-    "pl": "Mam na imię Matt."
+    "pl": "Mam na imię Matt.",
+    "pron": "mahm nah EE-myeh mat."
   },
   {
     "id": "everyday-england",
     "topic": "Everyday",
     "en": "I'm from England.",
-    "pl": "Jestem z Anglii."
+    "pl": "Jestem z Anglii.",
+    "pron": "YES-tem z AHNG-glee."
   },
   {
     "id": "everyday-poland",
     "topic": "Everyday",
     "en": "I'll live in Poland.",
-    "pl": "Będę mieszkał w Polsce."
+    "pl": "Będę mieszkał w Polsce.",
+    "pron": "BEN-deh MYESH-kow f POHL-stseh."
   },
   {
     "id": "everyday-want",
     "topic": "Everyday",
     "en": "I want to live in Poland.",
-    "pl": "Chcę mieszkać w Polsce."
+    "pl": "Chcę mieszkać w Polsce.",
+    "pron": "htseh MYESH-katch f POHL-stseh."
   },
   {
     "id": "everyday-work",
     "topic": "Everyday",
     "en": "I work in England.",
-    "pl": "Pracuję w Anglii."
+    "pl": "Pracuję w Anglii.",
+    "pron": "prah-TSOO-yeh f AHNG-glee."
   },
   {
     "id": "directions-excuse",
     "topic": "Directions",
     "en": "Excuse me",
-    "pl": "Przepraszam"
+    "pl": "Przepraszam",
+    "pron": "psheh-PRAH-sham"
   },
   {
     "id": "directions-excuse-station",
     "topic": "Directions",
     "en": "Excuse me, where is the train station?",
-    "pl": "Przepraszam, gdzie jest dworzec?"
+    "pl": "Przepraszam, gdzie jest dworzec?",
+    "pron": "psheh-PRAH-sham, gjeh yest DVOH-zhets?"
   },
   {
     "id": "directions-excuse-bathroom",
     "topic": "Directions",
     "en": "Excuse me, where is the bathroom?",
-    "pl": "Przepraszam, gdzie jest łazienka?"
+    "pl": "Przepraszam, gdzie jest łazienka?",
+    "pron": "psheh-PRAH-sham, gjeh yest wah-ZYEN-kah?"
   },
   {
     "id": "directions-near",
     "topic": "Directions",
     "en": "It is nearby.",
-    "pl": "Jest blisko."
+    "pl": "Jest blisko.",
+    "pron": "yest BLEES-koh."
   },
   {
     "id": "directions-far",
     "topic": "Directions",
     "en": "It is far away.",
-    "pl": "Jest daleko."
+    "pl": "Jest daleko.",
+    "pron": "yest dah-LEH-koh."
   },
   {
     "id": "directions-near-left",
     "topic": "Directions",
     "en": "It is nearby. Straight, then left.",
-    "pl": "Jest blisko. Prosto, potem w lewo."
+    "pl": "Jest blisko. Prosto, potem w lewo.",
+    "pron": "yest BLEES-koh. PROH-stoh, POH-tem f LEH-voh."
   },
   {
     "id": "directions-far-right",
     "topic": "Directions",
     "en": "It is far. Straight, then right.",
-    "pl": "Jest daleko. Prosto, potem w prawo."
+    "pl": "Jest daleko. Prosto, potem w prawo.",
+    "pron": "yest dah-LEH-koh. PROH-stoh, POH-tem f PRAH-voh."
   },
   {
     "id": "shop-do-you-have",
     "topic": "Shopping",
     "en": "Do you have…? (asking shop staff)",
-    "pl": "Czy macie…?"
+    "pl": "Czy macie…?",
+    "pron": "chih MAH-cheh…?"
   },
   {
     "id": "shop-we-have",
     "topic": "Shopping",
     "en": "We have…",
-    "pl": "Mamy…"
+    "pl": "Mamy…",
+    "pron": "MAH-mih…"
   },
   {
     "id": "shop-yes-have",
     "topic": "Shopping",
     "en": "Yes, we have it.",
-    "pl": "Tak, mamy."
+    "pl": "Tak, mamy.",
+    "pron": "tahk, MAH-mih."
   },
   {
     "id": "shop-no-have",
     "topic": "Shopping",
     "en": "No, we do not have it.",
-    "pl": "Nie, nie mamy."
+    "pl": "Nie, nie mamy.",
+    "pron": "nyeh, nyeh MAH-mih."
   },
   {
     "id": "shop-bread-word",
     "topic": "Shopping",
     "en": "Bread",
-    "pl": "Chleb"
+    "pl": "Chleb",
+    "pron": "hlep"
   },
   {
     "id": "shop-water-word",
     "topic": "Shopping",
     "en": "Water (as an item)",
-    "pl": "Woda"
+    "pl": "Woda",
+    "pron": "VOH-dah"
   },
   {
     "id": "shop-milk-word",
     "topic": "Shopping",
     "en": "Milk",
-    "pl": "Mleko"
+    "pl": "Mleko",
+    "pron": "MLEH-koh"
   },
   {
     "id": "shop-juice-word",
     "topic": "Shopping",
     "en": "Juice",
-    "pl": "Sok"
+    "pl": "Sok",
+    "pron": "sohk"
   },
   {
     "id": "shop-bread",
     "topic": "Shopping",
     "en": "Do you have bread?",
-    "pl": "Czy macie chleb?"
+    "pl": "Czy macie chleb?",
+    "pron": "chih MAH-cheh hlep?"
   },
   {
     "id": "shop-water",
     "topic": "Shopping",
     "en": "Do you have water?",
-    "pl": "Czy macie wodę?"
+    "pl": "Czy macie wodę?",
+    "pron": "chih MAH-cheh VOH-deh?"
   },
   {
     "id": "shop-milk",
     "topic": "Shopping",
     "en": "Do you have milk?",
-    "pl": "Czy macie mleko?"
+    "pl": "Czy macie mleko?",
+    "pron": "chih MAH-cheh MLEH-koh?"
   },
   {
     "id": "shop-juice",
     "topic": "Shopping",
     "en": "Do you have juice?",
-    "pl": "Czy macie sok?"
+    "pl": "Czy macie sok?",
+    "pron": "chih MAH-cheh sohk?"
   },
   {
     "id": "shop-price-bread",
     "topic": "Shopping",
     "en": "How much is the bread?",
-    "pl": "Ile kosztuje chleb?"
+    "pl": "Ile kosztuje chleb?",
+    "pron": "EE-leh koh-SHTOO-yeh hlep?"
   },
   {
     "id": "shop-price-water",
     "topic": "Shopping",
     "en": "How much is the water?",
-    "pl": "Ile kosztuje woda?"
+    "pl": "Ile kosztuje woda?",
+    "pron": "EE-leh koh-SHTOO-yeh VOH-dah?"
   },
   {
     "id": "shop-price-milk",
     "topic": "Shopping",
     "en": "How much is the milk?",
-    "pl": "Ile kosztuje mleko?"
+    "pl": "Ile kosztuje mleko?",
+    "pron": "EE-leh koh-SHTOO-yeh MLEH-koh?"
   },
   {
     "id": "shop-price-juice",
     "topic": "Shopping",
     "en": "How much is the juice?",
-    "pl": "Ile kosztuje sok?"
+    "pl": "Ile kosztuje sok?",
+    "pron": "EE-leh koh-SHTOO-yeh sohk?"
   },
   {
     "id": "shop-contrast-you",
     "topic": "Shopping",
     "en": "You have (plural / polite to staff)",
-    "pl": "Macie"
+    "pl": "Macie",
+    "pron": "MAH-cheh"
   },
   {
     "id": "shop-contrast-we",
     "topic": "Shopping",
     "en": "We have",
-    "pl": "Mamy"
+    "pl": "Mamy",
+    "pron": "MAH-mih"
   },
   {
     "id": "shop-want-this",
     "topic": "Shopping",
     "en": "I’d like this, please.",
-    "pl": "Poproszę to."
+    "pl": "Poproszę to.",
+    "pron": "poh-PROH-sheh toh."
   },
   {
     "id": "shop-bread-please",
     "topic": "Shopping",
     "en": "Bread, please.",
-    "pl": "Poproszę chleb."
+    "pl": "Poproszę chleb.",
+    "pron": "poh-PROH-sheh hlep."
   },
   {
     "id": "shop-card",
     "topic": "Shopping",
     "en": "By card, please.",
-    "pl": "Kartą, proszę."
+    "pl": "Kartą, proszę.",
+    "pron": "KAR-toh, PROH-sheh."
   },
   {
     "id": "shop-receipt",
     "topic": "Shopping",
     "en": "A receipt, please.",
-    "pl": "Paragon, proszę."
+    "pl": "Paragon, proszę.",
+    "pron": "pah-RAH-gohn, PROH-sheh."
   },
   {
     "id": "shop-bag-needed",
     "topic": "Shopping",
     "en": "Do you need a bag?",
-    "pl": "Torba potrzebna?"
+    "pl": "Torba potrzebna?",
+    "pron": "TOR-bah poh-TSHEB-nah?"
   },
   {
     "id": "shop-receipt-needed",
     "topic": "Shopping",
     "en": "Do you need a receipt?",
-    "pl": "Paragon potrzebny?"
+    "pl": "Paragon potrzebny?",
+    "pron": "pah-RAH-gohn poh-TSHEB-nih?"
   },
   {
     "id": "shop-paper-plastic",
     "topic": "Shopping",
     "en": "Plastic or paper? (bags)",
-    "pl": "Plastikowa czy papierowa?"
+    "pl": "Plastikowa czy papierowa?",
+    "pron": "plah-stee-KOH-vah chih pah-pyeh-ROH-vah?"
   },
   {
     "id": "shop-plastic-bag",
     "topic": "Shopping",
     "en": "Plastic bag",
-    "pl": "Plastikowa torba"
+    "pl": "Plastikowa torba",
+    "pron": "plah-stee-KOH-vah TOR-bah"
   },
   {
     "id": "shop-paper-bag",
     "topic": "Shopping",
     "en": "Paper bag",
-    "pl": "Papierowa torba"
+    "pl": "Papierowa torba",
+    "pron": "pah-pyeh-ROH-vah TOR-bah"
   },
   {
     "id": "shop-paper-bag-please",
     "topic": "Shopping",
     "en": "A paper bag, please.",
-    "pl": "Poproszę papierową torbę."
+    "pl": "Poproszę papierową torbę.",
+    "pron": "poh-PROH-sheh pah-pyeh-ROH-voh TOR-beh."
   },
   {
     "id": "shop-no-thanks",
     "topic": "Shopping",
     "en": "No, thank you.",
-    "pl": "Nie, dziękuję."
+    "pl": "Nie, dziękuję.",
+    "pron": "nyeh, jen-KOO-yeh."
   },
   {
     "id": "shop-no-thats-all",
     "topic": "Shopping",
     "en": "No, that’s everything.",
-    "pl": "Nie, to wszystko."
+    "pl": "Nie, to wszystko.",
+    "pron": "nyeh, toh FSHIH-stkoh."
   },
   {
     "id": "shop-help",
     "topic": "Shopping",
     "en": "How can I help you?",
-    "pl": "W czym mogę pomóc?"
+    "pl": "W czym mogę pomóc?",
+    "pron": "f chim MOH-geh POH-moots?"
   },
   {
     "id": "shop-which-exactly",
     "topic": "Shopping",
     "en": "What exactly?",
-    "pl": "Co dokładnie?"
+    "pl": "Co dokładnie?",
+    "pron": "tsoh doh-KWAHD-nyeh?"
   },
   {
     "id": "shop-just-getting",
     "topic": "Shopping",
     "en": "I’ll get that for you.",
-    "pl": "Już podaję."
+    "pl": "Już podaję.",
+    "pron": "yoosh poh-DAH-yeh."
   },
   {
     "id": "shop-three-zloty",
     "topic": "Prices",
     "en": "Three złoty",
-    "pl": "Trzy złote"
+    "pl": "Trzy złote",
+    "pron": "tshih ZWOH-teh"
   },
   {
     "id": "shop-total-three",
     "topic": "Prices",
     "en": "Three złoty in total.",
-    "pl": "Razem trzy złote."
+    "pl": "Razem trzy złote.",
+    "pron": "RAH-zem tshih ZWOH-teh."
   },
   {
     "id": "shop-pay-card-question",
     "topic": "Shopping",
     "en": "Paying by card, yes?",
-    "pl": "Płatność kartą, tak?"
+    "pl": "Płatność kartą, tak?",
+    "pron": "PWAT-noshch KAR-toh, tahk?"
   },
   {
     "id": "shop-terminal",
     "topic": "Shopping",
     "en": "Here’s the card machine.",
-    "pl": "Oto terminal."
+    "pl": "Oto terminal.",
+    "pron": "OH-toh ter-MEE-nahl."
   },
   {
     "id": "shop-done",
     "topic": "Shopping",
     "en": "All done.",
-    "pl": "Gotowe."
+    "pl": "Gotowe.",
+    "pron": "goh-TOH-veh."
   },
   {
     "id": "shop-okay",
     "topic": "Everyday Polish",
     "en": "Okay / all right.",
-    "pl": "Dobrze."
+    "pl": "Dobrze.",
+    "pron": "DOH-bzheh."
   },
   {
     "id": "shop-moment",
     "topic": "Shopping",
     "en": "One moment, please.",
-    "pl": "Chwileczkę, proszę."
+    "pl": "Chwileczkę, proszę.",
+    "pron": "hvee-LEHCH-keh, PROH-sheh."
   },
   {
     "id": "shop-how-much",
     "topic": "Prices",
     "en": "How much? (short question)",
-    "pl": "Ile?"
+    "pl": "Ile?",
+    "pron": "EE-leh?"
   },
   {
     "id": "shop-yes-receipt",
     "topic": "Shopping",
     "en": "Yes, a receipt, please.",
-    "pl": "Tak, paragon, proszę."
+    "pl": "Tak, paragon, proszę.",
+    "pron": "tahk, pah-RAH-gohn, PROH-sheh."
   },
   {
     "id": "shop-coffee-to-go",
     "topic": "Cafés",
     "en": "A coffee with milk to go, please.",
-    "pl": "Poproszę kawę z mlekiem na wynos."
+    "pl": "Poproszę kawę z mlekiem na wynos.",
+    "pron": "poh-PROH-sheh KAH-veh z MLEH-kyem nah VIH-noss."
   },
   {
     "id": "shop-payment-noun",
     "topic": "Shopping",
     "en": "Payment.",
-    "pl": "Płatność."
+    "pl": "Płatność.",
+    "pron": "PWAT-noshch."
   },
   {
     "id": "shop-cash-noun",
     "topic": "Shopping",
     "en": "Cash (noun).",
-    "pl": "Gotówka."
+    "pl": "Gotówka.",
+    "pron": "goh-TOOF-kah."
   },
   {
     "id": "shop-cash-method",
     "topic": "Shopping",
     "en": "In cash, please.",
-    "pl": "Gotówką, proszę."
+    "pl": "Gotówką, proszę.",
+    "pron": "goh-TOOF-koh, PROH-sheh."
   },
   {
     "id": "shop-card-noun",
     "topic": "Shopping",
     "en": "A card (noun).",
-    "pl": "Karta."
+    "pl": "Karta.",
+    "pron": "KAR-tah."
   },
   {
     "id": "shop-card-or-cash",
     "topic": "Shopping",
     "en": "Payment by card or in cash?",
-    "pl": "Płatność kartą czy gotówką?"
+    "pl": "Płatność kartą czy gotówką?",
+    "pron": "PWAT-noshch KAR-toh chih goh-TOOF-koh?"
   },
   {
     "id": "shop-total",
     "topic": "Shopping",
     "en": "In total / together.",
-    "pl": "Razem."
+    "pl": "Razem.",
+    "pron": "RAH-zem."
   },
   {
     "id": "cafe-bill",
     "topic": "Cafés",
     "en": "The bill, please.",
-    "pl": "Rachunek, poproszę."
+    "pl": "Rachunek, poproszę.",
+    "pron": "rah-HOO-nek, poh-PROH-sheh."
   },
   {
     "id": "shop-paid-card",
     "topic": "Shopping",
     "en": "Paid by card.",
-    "pl": "Zapłacone kartą."
+    "pl": "Zapłacone kartą.",
+    "pron": "zah-pwah-TSOH-neh KAR-toh."
   },
   {
     "id": "shop-paid-cash",
     "topic": "Shopping",
     "en": "Paid in cash.",
-    "pl": "Zapłacone gotówką."
+    "pl": "Zapłacone gotówką.",
+    "pron": "zah-pwah-TSOH-neh goh-TOOF-koh."
   },
   {
     "id": "shop-to-pay",
     "topic": "Shopping",
     "en": "To pay.",
-    "pl": "Zapłacić."
+    "pl": "Zapłacić.",
+    "pron": "zah-PWAH-cheech."
   },
   {
     "id": "shop-can-i",
     "topic": "Useful phrases",
     "en": "Can I / I can.",
-    "pl": "Mogę."
+    "pl": "Mogę.",
+    "pron": "MOH-geh."
   },
   {
     "id": "shop-can-pay-card",
     "topic": "Shopping",
     "en": "Can I pay by card?",
-    "pl": "Czy mogę zapłacić kartą?"
+    "pl": "Czy mogę zapłacić kartą?",
+    "pron": "chih MOH-geh zah-PWAH-cheech KAR-toh?"
   },
   {
     "id": "shop-can-pay-cash",
     "topic": "Shopping",
     "en": "Can I pay in cash?",
-    "pl": "Czy mogę zapłacić gotówką?"
+    "pl": "Czy mogę zapłacić gotówką?",
+    "pron": "chih MOH-geh zah-PWAH-cheech goh-TOOF-koh?"
   },
   {
     "id": "shop-receive",
     "topic": "Useful phrases",
     "en": "To get / receive.",
-    "pl": "Dostać."
+    "pl": "Dostać.",
+    "pron": "DOH-statch."
   },
   {
     "id": "shop-can-have-bill",
     "topic": "Cafés",
     "en": "Can I have the bill?",
-    "pl": "Czy mogę dostać rachunek?"
+    "pl": "Czy mogę dostać rachunek?",
+    "pron": "chih MOH-geh DOH-statch rah-HOO-nek?"
   }
 ];
 const $ = id => document.getElementById(id);
@@ -644,14 +743,32 @@ function render(){
   $('progress').textContent=c?`${index+1} of ${order.length} · ${topic}${missedOnly?' · missed':''}`:`0 cards · ${topic}`;
   $('card').disabled=!c;$('flip').disabled=!c;$('previous').disabled=!c;$('next').disabled=!c;$('again').disabled=!c;$('gotIt').disabled=!c;$('shuffle').disabled=order.length<2;
   $('side').textContent=revealed?'Polish answer':'English prompt';$('word').textContent=c?(revealed?c.pl:c.en):'No cards in this selection';
-  $('pronunciation').textContent=c&&revealed&&c.pron?`Pronunciation: ${c.pron}`:'';
-  $('hint').textContent=c?(revealed?'Say the answer aloud, then mark your recall.':'Say the Polish aloud before flipping.'):(missedOnly?'No missed cards in this topic.':'Choose another subject.');
+  $('pronunciation').textContent=c&&revealed?`Say it: ${c.pron}`:'';
+  $('listen').disabled=!c;$('slowListen').disabled=!c;
+  $('hint').textContent=c?(revealed?'Pronunciation is an English-friendly approximation. Tap Hear Polish for native Polish speech if your device has a Polish voice.':'Say the Polish aloud before flipping.'):(missedOnly?'No missed cards in this topic.':'Choose another subject.');
   $('flip').textContent=revealed?'Show question':'Show answer';
   const selected=cards.filter(c=>topic==='All cards'||c.topic===topic);const known=selected.filter(c=>ratings[c.id]==='known').length;const missed=selected.filter(c=>ratings[c.id]==='again').length;
   $('stats').textContent=`${known} known · ${missed} need practice · ${selected.length-known-missed} not yet rated. Progress stays in this browser.`;
 }
 function move(delta){if(!order.length)return;index=(index+delta+order.length)%order.length;revealed=false;render();}
 function rate(value){const c=current();if(!c)return;ratings[c.id]=value;save();if(missedOnly&&value==='known')rebuild(false);else move(1);}
+function speakPolish(slow=false){
+  const c=current();if(!c)return;
+  if(!('speechSynthesis' in window)){$('audioStatus').textContent='Audio is not supported in this browser. The phonetic guide is still available.';return;}
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=synth.getVoices();
+  const polish=voices.find(v=>v.lang.toLowerCase()==='pl-pl')||voices.find(v=>v.lang.toLowerCase().startsWith('pl'));
+  if(!polish){$('audioStatus').textContent='No Polish voice is installed. Add a Polish text-to-speech voice in your device language/speech settings, then reload. The phonetic spelling remains available.';return;}
+  const utterance=new SpeechSynthesisUtterance(c.pl);
+  utterance.voice=polish;utterance.lang='pl-PL';utterance.rate=slow?0.72:0.92;
+  utterance.onstart=()=>{$('audioStatus').textContent=slow?'Playing slowly in Polish…':'Playing in Polish…';};
+  utterance.onend=()=>{$('audioStatus').textContent='Audio ready · Polish voice: '+polish.name;};
+  utterance.onerror=()=>{$('audioStatus').textContent='Audio could not play. Check device sound and Polish speech-voice settings.';};
+  synth.speak(utterance);
+}
+$('listen').onclick=()=>speakPolish(false);
+$('slowListen').onclick=()=>speakPolish(true);
 $('card').onclick=()=>{if(current()){revealed=!revealed;render()}};
 $('flip').onclick=()=>{if(current()){revealed=!revealed;render()}};
 $('next').onclick=()=>move(1);$('previous').onclick=()=>move(-1);
