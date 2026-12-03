@@ -18,19 +18,19 @@ button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid v
 .stats{margin-top:18px;background:#111e30;border:1px solid var(--border);border-radius:13px;padding:12px 15px;color:var(--muted);font-size:.94rem}details{margin-top:18px;background:#111e30;border:1px solid var(--border);border-radius:13px;padding:13px 16px}summary{cursor:pointer;font-weight:800}details p{padding-top:11px}code{color:#c3f7e9}.small{font-size:.85rem}@media(max-width:480px){main{padding-top:22px}.flashcard{min-height:270px}.actions button{min-width:calc(50% - 7px)}}
 </style></head><body><main>
 <div class="eyebrow">Learn Polish • One deck, many topics</div><h1>Road to Poland</h1>
-<p>Read the English, try the Polish answer, then flip to see its pronunciation. Tap Hear Polish to listen.</p>
+<p>Read the English, try the Polish answer, then flip to see its pronunciation. Tap Hear Polish to listen to Alex’s recorded Polish voice.</p>
 <nav class="filters" aria-label="Flashcard topics" id="filters"></nav>
 <div class="toolbar"><span id="progress" class="progress" aria-live="polite"></span><button id="reviewMissed">Review missed</button></div>
 <button type="button" class="flashcard" id="card" aria-label="Flashcard, tap to reveal answer"><span class="side" id="side">English prompt</span><span class="word" id="word"></span><span class="pronunciation" id="pronunciation"></span><span class="hint" id="hint">Tap to reveal Polish</span></button>
 <div class="actions"><button id="previous" aria-label="Previous card">← Previous</button><button id="flip" class="primary">Show answer</button><button id="next" aria-label="Next card">Next →</button></div>
 <div class="actions"><button id="listen" type="button">🔊 Hear Polish</button><button id="slowListen" type="button">🐢 Hear slowly</button></div>
-<p id="audioStatus" class="small" role="status" aria-live="polite">Audio uses your browser’s Polish voice, if installed.</p>
+<p id="audioStatus" class="small" role="status" aria-live="polite">Alex’s natural Polish recordings are ready. Audio needs an internet connection.</p>
 <div class="actions"><button id="again" class="missed">× Need practice</button><button id="gotIt" class="known">✓ I knew it</button><button id="shuffle">Shuffle</button></div>
 <div id="stats" class="stats" aria-live="polite"></div>
 <details><summary>How to update flashcards after a lesson</summary><p>Replace the repository's <code>index.html</code> with the updated file. Keep the same website address and browser to preserve your review marks. Your ✓/× marks are stored in this browser, not on GitHub.</p><p class="small">This page is public when published through GitHub Pages. Do not include private information.</p></details>
 </main><script>
 'use strict';
-// Thursday, 3 December 2026: 99 cards, phonetics on every card and Polish speech buttons. Previous card IDs and storage key retained.
+// 3 December 2026: 99 cards, phonetics and Alex neural Polish recordings. Previous card IDs and storage key retained.
 const cards = [
   {
     "id": "cafe-coffee",
@@ -734,7 +734,7 @@ let topic = 'All cards', missedOnly = false, order = [], index = 0, revealed = f
 const topics = ['All cards',...new Set(cards.map(c=>c.topic))];
 function activeCards(){ return cards.filter(c=>(topic==='All cards'||c.topic===topic)&&(!missedOnly||ratings[c.id]==='again')); }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(ratings));}catch{}}
-function rebuild(reset=true){const list=activeCards();order=list.map(c=>c.id);if(reset)index=0;else index=Math.max(0,Math.min(index,order.length-1));revealed=false;render();}
+function rebuild(reset=true){stopRecording();const list=activeCards();order=list.map(c=>c.id);if(reset)index=0;else index=Math.max(0,Math.min(index,order.length-1));revealed=false;render();}
 function current(){return cards.find(c=>c.id===order[index]);}
 function render(){
   $('filters').innerHTML='';
@@ -745,27 +745,58 @@ function render(){
   $('side').textContent=revealed?'Polish answer':'English prompt';$('word').textContent=c?(revealed?c.pl:c.en):'No cards in this selection';
   $('pronunciation').textContent=c&&revealed?`Say it: ${c.pron}`:'';
   $('listen').disabled=!c;$('slowListen').disabled=!c;
-  $('hint').textContent=c?(revealed?'Pronunciation is an English-friendly approximation. Tap Hear Polish for native Polish speech if your device has a Polish voice.':'Say the Polish aloud before flipping.'):(missedOnly?'No missed cards in this topic.':'Choose another subject.');
+  $('hint').textContent=c?(revealed?'Pronunciation is an English-friendly approximation. Tap Hear Polish for Alex’s Polish pronunciation.':'Say the Polish aloud before flipping.'):(missedOnly?'No missed cards in this topic.':'Choose another subject.');
   $('flip').textContent=revealed?'Show question':'Show answer';
   const selected=cards.filter(c=>topic==='All cards'||c.topic===topic);const known=selected.filter(c=>ratings[c.id]==='known').length;const missed=selected.filter(c=>ratings[c.id]==='again').length;
   $('stats').textContent=`${known} known · ${missed} need practice · ${selected.length-known-missed} not yet rated. Progress stays in this browser.`;
 }
-function move(delta){if(!order.length)return;index=(index+delta+order.length)%order.length;revealed=false;render();}
-function rate(value){const c=current();if(!c)return;ratings[c.id]=value;save();if(missedOnly&&value==='known')rebuild(false);else move(1);}
-function speakPolish(slow=false){
-  const c=current();if(!c)return;
-  if(!('speechSynthesis' in window)){$('audioStatus').textContent='Audio is not supported in this browser. The phonetic guide is still available.';return;}
-  const synth=window.speechSynthesis;
-  synth.cancel();
-  const voices=synth.getVoices();
-  const polish=voices.find(v=>v.lang.toLowerCase()==='pl-pl')||voices.find(v=>v.lang.toLowerCase().startsWith('pl'));
-  if(!polish){$('audioStatus').textContent='No Polish voice is installed. Add a Polish text-to-speech voice in your device language/speech settings, then reload. The phonetic spelling remains available.';return;}
-  const utterance=new SpeechSynthesisUtterance(c.pl);
-  utterance.voice=polish;utterance.lang='pl-PL';utterance.rate=slow?0.72:0.92;
-  utterance.onstart=()=>{$('audioStatus').textContent=slow?'Playing slowly in Polish…':'Playing in Polish…';};
-  utterance.onend=()=>{$('audioStatus').textContent='Audio ready · Polish voice: '+polish.name;};
-  utterance.onerror=()=>{$('audioStatus').textContent='Audio could not play. Check device sound and Polish speech-voice settings.';};
-  synth.speak(utterance);
+function move(delta){if(!order.length)return;stopRecording();index=(index+delta+order.length)%order.length;revealed=false;render();}
+function rate(value){const c=current();if(!c)return;stopRecording();ratings[c.id]=value;save();if(missedOnly&&value==='known')rebuild(false);else move(1);}
+const ALEX_TRACKS = ["https://assets.vidiq.com/voiceovers/04b5df66-e119-4f75-8a8a-39dab5c7aa7a/8c259e0c-5a95-4809-aa79-69b6d156c40b.mp3", "https://assets.vidiq.com/voiceovers/04b5df66-e119-4f75-8a8a-39dab5c7aa7a/802b8370-d271-4ecd-a819-7b3d6459d264.mp3"];
+const ALEX_CLIPS = {"cafe-coffee":[0,0,1.959184],"cafe-plain":[0,1.959184,1.645714],"cafe-almond":[0,3.604898,2.429388],"cafe-carrot":[0,6.034286,1.645714],"cafe-to-go":[0,7.68,1.07102],"cafe-here":[0,8.75102,1.149388],"cafe-which":[0,9.900408,2.272653],"cafe-what":[0,12.173061,1.149388],"cafe-more":[0,13.322449,1.149388],"cafe-yes":[0,14.471837,1.306122],"cafe-finished":[0,15.777959,2.272653],"cafe-bye":[0,18.050612,1.802449],"price-howmuch":[0,19.853061,1.149388],"price-carrot":[0,21.002449,2.429388],"price-almond":[0,23.431837,2.507755],"price-eight":[0,25.939592,1.306122],"price-ten":[0,27.245714,1.410612],"price-twelve":[0,28.656326,1.567347],"price-twentytwo":[0,30.223673,1.724082],"directions-straight":[0,31.947755,0.835918],"directions-left":[0,32.783673,0.835918],"directions-right":[0,33.619591,0.992653],"directions-then":[0,34.612244,0.757551],"directions-straight-left":[0,35.369795,2.272653],"directions-right-straight":[0,37.642448,2.194286],"directions-straight-right":[0,39.836734,2.037551],"directions-where":[0,41.874285,1.645714],"directions-bathroom":[0,43.519999,1.48898],"everyday-hi":[0,45.008979,0.757551],"everyday-name":[0,45.76653,1.802449],"everyday-england":[0,47.568979,1.410612],"everyday-poland":[0,48.979591,1.802449],"everyday-want":[0,50.78204,1.880816],"everyday-work":[0,52.662856,1.48898],"directions-excuse":[0,54.151836,1.07102],"directions-excuse-station":[0,55.222856,2.507755],"directions-excuse-bathroom":[0,57.730611,2.429388],"directions-near":[0,60.159999,1.227755],"directions-far":[0,61.387754,1.410612],"directions-near-left":[0,62.798366,3.160816],"directions-far-right":[0,65.959182,3.317551],"shop-do-you-have":[0,69.276733,1.227755],"shop-we-have":[0,70.504488,1.149388],"shop-yes-have":[0,71.653876,1.48898],"shop-no-have":[0,73.142856,1.645714],"shop-bread-word":[0,74.78857,0.835918],"shop-water-word":[0,75.624488,0.757551],"shop-milk-word":[0,76.382039,0.835918],"shop-juice-word":[0,77.217957,0.757551],"shop-bread":[0,77.975508,1.306122],"shop-water":[1,0,1.227755],"shop-milk":[1,1.227755,1.227755],"shop-juice":[1,2.45551,1.306122],"shop-price-bread":[1,3.761632,1.48898],"shop-price-water":[1,5.250612,1.567347],"shop-price-milk":[1,6.817959,1.567347],"shop-price-juice":[1,8.385306,1.567347],"shop-contrast-you":[1,9.952653,0.835918],"shop-contrast-we":[1,10.788571,0.757551],"shop-want-this":[1,11.546122,0.992653],"shop-bread-please":[1,12.538775,1.410612],"shop-card":[1,13.949387,1.306122],"shop-receipt":[1,15.255509,1.48898],"shop-bag-needed":[1,16.744489,1.306122],"shop-receipt-needed":[1,18.050611,1.410612],"shop-paper-plastic":[1,19.461223,2.115918],"shop-plastic-bag":[1,21.577141,1.567347],"shop-paper-bag":[1,23.144488,1.410612],"shop-paper-bag-please":[1,24.5551,1.959184],"shop-no-thanks":[1,26.514284,1.48898],"shop-no-thats-all":[1,28.003264,1.645714],"shop-help":[1,29.648978,1.48898],"shop-which-exactly":[1,31.137958,1.149388],"shop-just-getting":[1,32.287346,1.07102],"shop-three-zloty":[1,33.358366,1.227755],"shop-total-three":[1,34.586121,1.724082],"shop-pay-card-question":[1,36.310203,1.880816],"shop-terminal":[1,38.191019,1.227755],"shop-done":[1,39.418774,0.914286],"shop-okay":[1,40.33306,0.757551],"shop-moment":[1,41.090611,1.880816],"shop-how-much":[1,42.971427,0.600816],"shop-yes-receipt":[1,43.572243,1.959184],"shop-coffee-to-go":[1,45.531427,2.690612],"shop-payment-noun":[1,48.222039,0.992653],"shop-cash-noun":[1,49.214692,0.992653],"shop-cash-method":[1,50.207345,1.48898],"shop-card-noun":[1,51.696325,0.757551],"shop-card-or-cash":[1,52.453876,2.429388],"shop-total":[1,54.883264,0.835918],"cafe-bill":[1,55.719182,1.567347],"shop-paid-card":[1,57.286529,1.48898],"shop-paid-cash":[1,58.775509,1.645714],"shop-to-pay":[1,60.421223,1.227755],"shop-can-i":[1,61.648978,0.757551],"shop-can-pay-card":[1,62.406529,1.880816],"shop-can-pay-cash":[1,64.287345,2.037551],"shop-receive":[1,66.324896,0.992653],"shop-can-have-bill":[1,67.317549,1.880816]};
+const alexAudio = new Audio();
+alexAudio.preload='auto';
+let clipEnd=0, playbackId=0, playbackFrame=0;
+function stopRecording(){
+  playbackId++; cancelAnimationFrame(playbackFrame); alexAudio.pause();
+}
+function checkClip(id){
+  if(id!==playbackId)return;
+  if(alexAudio.currentTime >= clipEnd - 0.028){
+    alexAudio.pause(); $('audioStatus').textContent='Alex · Polish recording ready';return;
+  }
+  if(!alexAudio.paused)playbackFrame=requestAnimationFrame(()=>checkClip(id));
+}
+async function speakPolish(slow=false){
+  const c=current(); if(!c)return;
+  const clip=ALEX_CLIPS[c.id];if(!clip){$('audioStatus').textContent='No recording for this card.';return;}
+  stopRecording();const thisId=playbackId;
+  const [track,start,duration]=clip;
+  $('audioStatus').textContent='Loading Alex’s Polish recording…';
+  try{
+    const url=ALEX_TRACKS[track];
+    if(alexAudio.getAttribute('src')!==url){alexAudio.src=url;alexAudio.load();}
+    if(alexAudio.readyState<1){await new Promise((resolve,reject)=>{
+      const onReady=()=>{clean();resolve()};const onError=()=>{clean();reject(new Error('Audio load failed'))};
+      const clean=()=>{alexAudio.removeEventListener('loadedmetadata',onReady);alexAudio.removeEventListener('error',onError)};
+      alexAudio.addEventListener('loadedmetadata',onReady);alexAudio.addEventListener('error',onError);
+    });}
+    if(thisId!==playbackId)return;
+    alexAudio.playbackRate=slow?.72:1;
+    clipEnd=start+duration;
+    alexAudio.currentTime=start;
+    await new Promise((resolve,reject)=>{
+      if(!alexAudio.seeking){resolve();return;}
+      const onSeek=()=>{clean();resolve()};const onError=()=>{clean();reject(new Error('Audio seek failed'))};
+      const clean=()=>{alexAudio.removeEventListener('seeked',onSeek);alexAudio.removeEventListener('error',onError)};
+      alexAudio.addEventListener('seeked',onSeek,{once:true});alexAudio.addEventListener('error',onError,{once:true});
+    });
+    if(thisId!==playbackId)return;
+    await alexAudio.play();
+    if(thisId!==playbackId){alexAudio.pause();return;}
+    $('audioStatus').textContent=slow?'Alex · slower Polish playback':'Alex · Polish recording playing';
+    checkClip(thisId);
+  }catch(e){if(thisId===playbackId)$('audioStatus').textContent='Unable to load the recording. Check your internet connection and try again.';}
 }
 $('listen').onclick=()=>speakPolish(false);
 $('slowListen').onclick=()=>speakPolish(true);
