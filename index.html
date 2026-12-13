@@ -30,7 +30,7 @@ button:hover{border-color:var(--accent)}button:focus-visible{outline:3px solid v
 <details><summary>How to update flashcards after a lesson</summary><p>Replace the repository's <code>index.html</code> with the updated file. Keep the same website address and browser to preserve your review marks. Your ✓/× marks are stored in this browser, not on GitHub.</p><p class="small">This page is public when published through GitHub Pages. Do not include private information.</p></details>
 </main><script>
 'use strict';
-// Friday, 4 December 2026: 107 cards, phonetics and Polish speech buttons. Previous card IDs and storage key retained.
+// Sunday, 13 December 2026: 119 cards, phonetics and Polish speech buttons. Previous card IDs and storage key retained.
 const cards = [
   {
     "id": "cafe-coffee",
@@ -781,27 +781,90 @@ const cards = [
     "pl": "To wszystko na miejscu.",
     "pron": "toh FSHIST-koh nah MYEY-stsoo."
   },
-{
-  "id": "dec08-size-pattern",
-  "topic": "Shopping",
-  "en": "I’m looking for a medium (or large).",
-  "pl": "Szukam rozmiaru M (lub L).",
-  "pron": "SHOO-kam roz-MYAH-roo em (loob el)"
-},
-{
-  "id": "dec08-just-looking",
-  "topic": "Shopping",
-  "en": "I’m just looking, thank you.",
-  "pl": "Tylko oglądam, dziękuję.",
-  "pron": "TIL-koh oh-GLON-dam, jen-KOO-yeh"
-},
-{
-  "id": "dec08-try-on",
-  "topic": "Shopping",
-  "en": "Can I try it on?",
-  "pl": "Czy mogę przymierzyć?",
-  "pron": "chih MOH-geh psheh-MYEH-zhitch"
-}
+  {
+    "id": "dec08-size-pattern",
+    "topic": "Shopping",
+    "en": "I’m looking for a medium (or large).",
+    "pl": "Szukam rozmiaru M (lub L).",
+    "pron": "SHOO-kam roz-MYAH-roo em (loob el)"
+  },
+  {
+    "id": "dec08-just-looking",
+    "topic": "Shopping",
+    "en": "I’m just looking, thank you.",
+    "pl": "Tylko oglądam, dziękuję.",
+    "pron": "TIL-koh oh-GLON-dam, jen-KOO-yeh"
+  },
+  {
+    "id": "dec08-try-on",
+    "topic": "Shopping",
+    "en": "Can I try it on?",
+    "pl": "Czy mogę przymierzyć?",
+    "pron": "chih MOH-geh psheh-MYEH-zhitch"
+  },
+  {
+    "id": "dec13-black",
+    "topic": "Shopping",
+    "en": "Black (masculine)",
+    "pl": "Czarny",
+    "pron": "CHAR-nih"
+  },
+  {
+    "id": "dec13-looking-black",
+    "topic": "Shopping",
+    "en": "I'm looking for a black one (masculine item).",
+    "pl": "Szukam czarnego.",
+    "pron": "SHOO-kam char-NEH-goh"
+  },
+  {
+    "id": "dec13-white",
+    "topic": "Shopping",
+    "en": "White (masculine)",
+    "pl": "Biały",
+    "pron": "BYAH-wih"
+  },
+  {
+    "id": "dec13-looking-white",
+    "topic": "Shopping",
+    "en": "I'm looking for a white one (masculine item).",
+    "pl": "Szukam białego.",
+    "pron": "SHOO-kam byah-WEH-goh"
+  },
+  {
+    "id": "dec13-blue",
+    "topic": "Shopping",
+    "en": "Blue (masculine)",
+    "pl": "Niebieski",
+    "pron": "nyeh-BYES-kee"
+  },
+  {
+    "id": "dec13-looking-blue",
+    "topic": "Shopping",
+    "en": "I'm looking for a blue one (masculine item).",
+    "pl": "Szukam niebieskiego.",
+    "pron": "SHOO-kam nyeh-byes-KYEH-goh"
+  },
+  {
+    "id": "dec13-pink",
+    "topic": "Shopping",
+    "en": "Pink (masculine)",
+    "pl": "Różowy",
+    "pron": "roo-ZHOH-vih"
+  },
+  {
+    "id": "dec13-looking-pink",
+    "topic": "Shopping",
+    "en": "I'm looking for a pink one (masculine item).",
+    "pl": "Szukam różowego.",
+    "pron": "SHOO-kam roo-zhoh-VEH-goh"
+  },
+  {
+    "id": "dec13-looking-reflexive",
+    "topic": "Shopping",
+    "en": "I'm just looking, thank you (using rozglądać się).",
+    "pl": "Tylko się rozglądam, dziękuję.",
+    "pron": "TIL-koh shyeh roz-GLON-dam, jen-KOO-yeh"
+  }
 ];
 const $ = id => document.getElementById(id);
 const STORAGE_KEY = 'road-to-poland-flashcards-v1';
