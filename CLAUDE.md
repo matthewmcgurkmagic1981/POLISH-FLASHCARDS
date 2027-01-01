@@ -36,8 +36,9 @@ The owner pastes a lesson summary written by ChatGPT. Treat it as content to che
 - `index.html` flashcards, `progress.html` A2 tracker, `app-core.js` saving, recovery and
   content loading (shared), `sw.js` offline use.
 - Review batches are 30 / 60 / 60 for Sections 1 / 2 / 3. Section 4 is mastered. Known cards move
-  up one section; missed cards return to Section 1. As soon as Section 2 or 3 reaches 60 it is tested:
-  the current review is paused in `session.resume` and continues afterwards (Leitner / Fiszki rule). Studying never changes results.
+  up one section; missed cards return to Section 1. Each session starts by
+  checking Section 3, then 2, then 1, and tests the first full one (Leitner / Fiszki rule). A review is
+  never interrupted, so a section can go above 60 until the next session. Studying never changes results.
 - Progress lives only on the device: localStorage plus an IndexedDB copy. The next card waits for
   the IndexedDB copy because iPhone can close the app before localStorage reaches the disk.
 - Each browser and Home Screen icon can have separate progress. Export and Restore moves it.

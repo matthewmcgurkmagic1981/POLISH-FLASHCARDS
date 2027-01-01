@@ -39,7 +39,7 @@ const Progress = (() => {
       s.ids.every(id => typeof id === "string") &&
       Number.isInteger(s.pos) && s.pos >= 0 && s.pos < s.ids.length;
   }
-  // session.resume is the review that was paused because a later section became full.
+  // session.resume: a review paused by the version published on 1 January 2027; it is continued, not lost.
   function cleanSession(s) {
     if (!validSession(s)) return null;
     return { ...s, known: Number(s.known) || 0, missed: Number(s.missed) || 0, resume: cleanSession(s.resume) };
