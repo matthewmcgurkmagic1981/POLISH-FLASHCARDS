@@ -172,11 +172,12 @@ T("10c. each session checks Section 3, then 2, then 1, and is never interrupted"
     await p.evaluate(async () => { const b = t => [...testContent.querySelectorAll("button")].find(x => x.textContent === t), first = Progress.state.session.tier;
       while (Progress.state.session) { if (Progress.state.session.tier !== first) throw Error("interrupted"); b("Reveal answer").click(); b("I knew it").click(); while (!shown && counter.textContent !== "Review complete") await new Promise(r => setTimeout(r)); } }); };
   const tiers = () => p.evaluate(() => [2, 3, 4].map(n => tier(n).length));
-  await session("Section 3 · 1 / 60"); assert.deepEqual(await tiers(), [58, 5, 60]);
-  await session("Section 1 · 1 / 30"); assert.deepEqual(await tiers(), [88, 5, 60]);   // passes 60 without stopping
-  assert.equal(await p.locator("text=Test Section 2 · 60 cards").count(), 1);
-  await session("Section 2 · 1 / 60"); assert.deepEqual(await tiers(), [28, 65, 60]);
-  await session("Section 3 · 1 / 60");
+  assert.match(await p.textContent("#tiers"), /Ready · 65 cards/);
+  await session("Section 3 · 1 / 65"); assert.deepEqual(await tiers(), [58, 0, 65]);   // whole section, none left over
+  await session("Section 1 · 1 / 30"); assert.deepEqual(await tiers(), [88, 0, 65]);   // passes 60 without stopping
+  assert.equal(await p.locator("text=Test Section 2 · 88 cards").count(), 1);
+  await session("Section 2 · 1 / 88"); assert.deepEqual(await tiers(), [0, 88, 65]);
+  await session("Section 3 · 1 / 88");
 }),
 T("10d. a review paused by the earlier version is continued, not lost", async t => {
   const one = { tier: 1, ids: ids.slice(73, 103), pos: 4, known: 4, missed: 0 };
