@@ -166,6 +166,24 @@ T("9. tracker shows correct card count and separate learning stages", async t =>
   const r = (await saved(p)).reviews; ids.slice(0, size).forEach((id, i) => assert.equal(r[id].tier, i % 5 ? tier + 1 : 1));
   assert.ok(ids.slice(size).every(i => r[i].tier === 4));
 })),
+T("10c. a section is tested the moment it reaches 60, then the paused review continues", async t => {
+  const p = await seed(t, full(make(58, 2))); await p.click("#start");
+  await answer(p, true); await p.waitForFunction(() => /2 \/ 30/.test(counter.textContent)); await answer(p, true);
+  await p.waitForFunction(() => counter.textContent === "Section 2 is full"); assert.equal(await p.evaluate(() => tier(2).length), 60);
+  await p.reload(); await ready(p); assert.match(await p.textContent("#counter"), /Section 2 · 1 \/ 60/);
+  // All 60 known: Section 3 becomes full on the last card, so it is tested next, then Section 1 continues.
+  const runAll = () => p.evaluate(async () => { const b = t => [...testContent.querySelectorAll("button")].find(x => x.textContent === t), tierNow = Progress.state.session.tier; let max = 0;
+    while (Progress.state.session.tier === tierNow) { b("Reveal answer").click(); b("I knew it").click(); while (!shown && !/complete|full/.test(counter.textContent)) await new Promise(r => setTimeout(r)); max = Math.max(max, tier(2).length, tier(3).length); } return max; });
+  assert.ok(await runAll() <= 60); await p.waitForFunction(() => counter.textContent === "Review complete");
+  await p.click("text=Test Section 3"); assert.match(await p.textContent("#counter"), /Section 3 · 1 \/ 60/); await runAll();
+  await p.click("text=Continue Section 1 review"); assert.match(await p.textContent("#counter"), /Section 1 · 3 \/ 30/);
+  assert.deepEqual(await p.evaluate(() => [2, 3, 4].map(n => tier(n).length)), [0, 0, 60]);
+}),
+T("10d. an overfull section (73) is tested on opening, keeping the unfinished review", async t => {
+  const p = await seed(t, full(make(73, 2), { tier: 1, ids: ids.slice(73, 103), pos: 4, known: 4, missed: 0 }));
+  assert.match(await p.textContent("#counter"), /Section 2 · 1 \/ 60/); assert.match(await p.textContent("#next"), /then back to Section 1/);
+  const s = await saved(p); assert.equal(s.session.resume.pos, 4); assert.equal(Object.keys(s.reviews).length, 73);
+}),
 T("10b. a half-finished review from the previous version continues", async t => {
   const p = await seed(t, full(make(50, 2), { tier: 2, ids: ids.slice(0, 50), pos: 25, known: 25, missed: 0 }));
   await p.click("#start"); assert.match(await p.textContent("#counter"), /26 \/ 50/);

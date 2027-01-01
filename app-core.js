@@ -39,6 +39,11 @@ const Progress = (() => {
       s.ids.every(id => typeof id === "string") &&
       Number.isInteger(s.pos) && s.pos >= 0 && s.pos < s.ids.length;
   }
+  // session.resume is the review that was paused because a later section became full.
+  function cleanSession(s) {
+    if (!validSession(s)) return null;
+    return { ...s, known: Number(s.known) || 0, missed: Number(s.missed) || 0, resume: cleanSession(s.resume) };
+  }
   // Keeps every readable part. damaged=true means something could not be kept.
   function clean(x) {
     if (!isObject(x) || !isObject(x.reviews)) return { state: null, damaged: true };
@@ -49,9 +54,7 @@ const Progress = (() => {
     }
     if (Array.isArray(x.focus)) out.focus = x.focus.filter(id => typeof id === "string");
     else damaged = true;
-    if (validSession(x.session)) {
-      out.session = { ...x.session, known: Number(x.session.known) || 0, missed: Number(x.session.missed) || 0 };
-    }
+    out.session = cleanSession(x.session);
     return { state: out, damaged };
   }
   function parse(raw) {
