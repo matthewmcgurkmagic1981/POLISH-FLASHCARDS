@@ -1587,5 +1587,103 @@ window.POLISH_CARDS = [
     "en": "Every day.",
     "pl": "Codziennie.",
     "pron": "tsoh-DJEN-nyeh"
+  },
+  {
+    "id": "dec04-enough",
+    "topic": "Cafés",
+    "en": "That’s enough.",
+    "pl": "Wystarczy.",
+    "pron": "vih-STAR-chih."
+  },
+  {
+    "id": "dec04-total-question",
+    "topic": "Shopping",
+    "en": "How much altogether?",
+    "pl": "Ile razem?",
+    "pron": "EE-leh RAH-zem?"
+  },
+  {
+    "id": "dec04-separate",
+    "topic": "Cafés",
+    "en": "Separately.",
+    "pl": "Osobno.",
+    "pron": "oh-SOB-noh."
+  },
+  {
+    "id": "dec04-together-separate",
+    "topic": "Cafés",
+    "en": "Together or separately?",
+    "pl": "Razem czy osobno?",
+    "pron": "RAH-zem chih oh-SOB-noh?"
+  },
+  {
+    "id": "dec04-get-water",
+    "topic": "Cafés",
+    "en": "Can I get some water?",
+    "pl": "Czy mogę dostać wodę?",
+    "pron": "chih MOH-geh DOH-statch VOH-deh?"
+  },
+  {
+    "id": "dec04-ask-for",
+    "topic": "Useful phrases",
+    "en": "To ask for / request.",
+    "pl": "Prosić.",
+    "pron": "PROH-sheech."
+  },
+  {
+    "id": "dec04-ask-bill",
+    "topic": "Cafés",
+    "en": "May I ask for the bill?",
+    "pl": "Czy mogę prosić o rachunek?",
+    "pron": "chih MOH-geh PROH-sheech oh rah-HOO-nek?"
+  },
+  {
+    "id": "dec04-all-for-here",
+    "topic": "Cafés",
+    "en": "That will be all, for here.",
+    "pl": "To wszystko na miejscu.",
+    "pron": "toh FSHIST-koh nah MYEY-stsoo."
+  },
+  {
+    "id": "dec08-size-pattern",
+    "topic": "Shopping",
+    "en": "I’m looking for a medium (or large).",
+    "pl": "Szukam rozmiaru M (lub L).",
+    "pron": "SHOO-kam roz-MYAH-roo em (loob el)"
+  },
+  {
+    "id": "dec08-just-looking",
+    "topic": "Shopping",
+    "en": "I’m just looking, thank you.",
+    "pl": "Tylko oglądam, dziękuję.",
+    "pron": "TIL-koh oh-GLON-dam, jen-KOO-yeh"
+  },
+  {
+    "id": "dec13-looking-black",
+    "topic": "Shopping",
+    "en": "I'm looking for a black one (masculine item).",
+    "pl": "Szukam czarnego.",
+    "pron": "SHOO-kam char-NEH-goh"
+  },
+  {
+    "id": "dec13-looking-white",
+    "topic": "Shopping",
+    "en": "I'm looking for a white one (masculine item).",
+    "pl": "Szukam białego.",
+    "pron": "SHOO-kam byah-WEH-goh"
+  },
+  {
+    "id": "dec13-looking-blue",
+    "topic": "Shopping",
+    "en": "I'm looking for a blue one (masculine item).",
+    "pl": "Szukam niebieskiego.",
+    "pron": "SHOO-kam nyeh-byes-KYEH-goh"
+  },
+  {
+    "id": "dec13-looking-pink",
+    "topic": "Shopping",
+    "en": "I'm looking for a pink one (masculine item).",
+    "pl": "Szukam różowego.",
+    "pron": "SHOO-kam roo-zhoh-VEH-goh"
   }
 ];

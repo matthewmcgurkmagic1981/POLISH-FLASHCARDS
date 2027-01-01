@@ -4,7 +4,7 @@ const { chromium, devices } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os");
 const ROOT = path.join(__dirname, ".."), KEY = "road-to-poland-fiszki-v2", OLD = "road-to-poland-flashcards-v1";
 const CARDS = fs.readFileSync(path.join(ROOT, "cards.js"), "utf8");
-const box = {}; new Function("window", CARDS)(box); const ids = box.POLISH_CARDS.map(c => c.id);
+const box = {}; new Function("window", CARDS)(box); const ids = box.POLISH_CARDS.map(c => c.id), N = ids.length;
 const NEW_CARD = CARDS.replace(/\n\];\s*$/, ',\n{"id":"test-new","topic":"Everyday","en":"Test","pl":"Nowa karta","pron":""}\n];');
 
 // Small server behaving like GitHub Pages (10-minute cache header). Files can be overridden or broken.
@@ -51,13 +51,13 @@ const seed = async (t, v, k) => { const p = await t.page(); await put(p, v, k); 
 test("all scenarios", { concurrency: 4 }, async t0 => {
 const T = (name, fn) => t0.test(name, () => site(fn));
 await Promise.all([
-T("1. loads all 227 cards, 10 topics, and the eight 1 January cards", async t => {
+T("1. loads every card, 10 topics, and the eight 1 January cards", async t => {
   const p = await t.page(); await p.click("#study");
-  assert.equal(await p.locator(".studycard").count(), 227);
+  assert.equal(await p.locator(".studycard").count(), N);
   assert.equal(await p.locator("#topic option").count(), 11);
   for (const pl of ["Uczę się polskiego.", "Czytam książkę.", "Oglądam film.", "Słucham muzyki.", "Uczę się codziennie.", "Czytam.", "Książkę.", "Codziennie."])
     assert.equal(await p.getByText(pl, { exact: true }).count(), 1, pl);
-  assert.match(await p.textContent("#version"), /227 cards · version \w{6} · published 1 Jan 2027/);
+  assert.match(await p.textContent("#version"), new RegExp(`^${N} cards · version \\w{6} · published 1 Jan 2027`));
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(await saved(p), null, "studying alone writes no results");
 }),
@@ -77,14 +77,14 @@ T("5-6. a new card appears without changing results, even mid-review", async t =
   const p = await t.page(); await p.click("#start"); await answer(p, true); await answer(p, false);
   const before = await saved(p); t.over["cards.js"] = NEW_CARD;
   await p.click("#check"); await p.waitForFunction(() => /1 new card/.test(checkResult.textContent));
-  assert.match(await p.textContent("#total"), /228 cards · 2 reviewed/);
+  assert.match(await p.textContent("#total"), new RegExp(`^${N + 1} cards · 2 reviewed`));
   assert.match(await p.textContent("#counter"), /3 \/ 30/); assert.deepEqual(await saved(p), before);
-  await p.reload(); await ready(p); assert.match(await p.textContent("#total"), /228 cards · 2 reviewed/); assert.deepEqual(await saved(p), before);
+  await p.reload(); await ready(p); assert.match(await p.textContent("#total"), new RegExp(`^${N + 1} cards · 2 reviewed`)); assert.deepEqual(await saved(p), before);
 }),
 T("5b. an app left open picks up new cards when you return to it", async t => {
   const p = await t.page(); t.over["cards.js"] = NEW_CARD;
   await p.evaluate(() => { lastCheck = 0; document.dispatchEvent(new Event("visibilitychange")); });
-  await p.waitForFunction(() => /228 cards/.test(total.textContent));
+  await p.waitForFunction(n => total.textContent.startsWith(n + " cards"), N + 1);
 }),
 T("7. export, then restore in another browser", async t => {
   const p = await seed(t, full(make(40, 2, { at: 5 })));
@@ -152,11 +152,11 @@ T("9. tracker shows correct card count and separate learning stages", async t =>
   const p = await t.page(); await put(p, full({ ...make(10, 2), ...make(5, 3, {}, 10), ...make(4, 1, { missed: true }, 15), ...make(3, 4, {}, 19) }));
   await p.goto(t.url + "progress.html"); await ready(p);
   const n = {}; for (const k of ["cardTotal", "reviewed", "independent", "prompted", "weak", "mastered"]) n[k] = await p.textContent("#" + k);
-  assert.deepEqual(n, { cardTotal: "227", reviewed: "22", independent: "15", prompted: "2", weak: "4", mastered: "3" });
+  assert.deepEqual(n, { cardTotal: String(N), reviewed: "22", independent: "15", prompted: "2", weak: "4", mastered: "3" });
   assert.equal(await p.locator(".session").count(), 4); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }),
 ...[[1, 30], [2, 60], [3, 60]].map(([tier, size]) => T(`10. section ${tier}: starts at ${size}, promotes known, returns missed`, async t => {
-  const start = n => full({ ...make(227, 4), ...make(n, tier) });
+  const start = n => full({ ...make(N, 4), ...make(n, tier) });
   const p = await seed(t, start(size - 1)); assert.equal(await p.isDisabled("#start"), true);
   await put(p, start(size)); await p.reload(); await ready(p); assert.equal(await p.isDisabled("#start"), false);
   await p.click("#start"); assert.match(await p.textContent("#counter"), new RegExp(`Section ${tier} · 1 / ${size}$`));
@@ -174,14 +174,14 @@ T("11. failed, broken and offline updates keep cards and progress", async t => {
   const p = await t.page(); await p.click("#start"); await answer(p, true); const before = await saved(p);
   for (const bad of [500, 404, "window.POLISH_CARDS = [ {oops", "window.POLISH_CARDS = [];"]) {
     t.over["cards.js"] = bad; await p.click("#check"); await p.waitForFunction(() => /Could not get/.test(checkResult.textContent));
-    await p.reload(); await ready(p); assert.match(await p.textContent("#total"), /227 cards · 1 reviewed/); assert.match(await p.textContent("#version"), /saved copy/); assert.deepEqual(await saved(p), before);
+    await p.reload(); await ready(p); assert.match(await p.textContent("#total"), new RegExp(`^${N} cards · 1 reviewed`)); assert.match(await p.textContent("#version"), /saved copy/); assert.deepEqual(await saved(p), before);
   }
   delete t.over["cards.js"]; await p.click("#check"); await p.waitForFunction(() => /latest published/.test(checkResult.textContent));
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await p.goto(t.url + "progress.html"); await ready(p);
   await t.ctx.setOffline(true);
-  await p.goto(t.url); await ready(p); assert.match(await p.textContent("#total"), /227 cards · 1 reviewed/);
+  await p.goto(t.url); await ready(p); assert.match(await p.textContent("#total"), new RegExp(`^${N} cards · 1 reviewed`));
   await p.click("#start"); await answer(p, true); await p.goto(t.url + "progress.html"); await ready(p); assert.equal(await p.textContent("#reviewed"), "2");
-  await t.ctx.setOffline(false); t.over["cards.js"] = NEW_CARD; await p.goto(t.url); await ready(p); assert.match(await p.textContent("#total"), /228 cards · 2 reviewed/);
+  await t.ctx.setOffline(false); t.over["cards.js"] = NEW_CARD; await p.goto(t.url); await ready(p); assert.match(await p.textContent("#total"), new RegExp(`^${N + 1} cards · 2 reviewed`));
 }),
 T("12. app code updates are used on the next open, despite the 10-minute cache", async t => {
   const p = await t.page(); await p.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await p.reload(); await ready(p);
