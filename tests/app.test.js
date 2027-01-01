@@ -160,7 +160,8 @@ T("9. tracker shows correct card count and separate learning stages", async t =>
   const p = await seed(t, start(size - 1)); assert.equal(await p.isDisabled("#start"), true);
   await put(p, start(size)); await p.reload(); await ready(p); assert.equal(await p.isDisabled("#start"), false);
   await p.click("#start"); assert.match(await p.textContent("#counter"), new RegExp(`Section ${tier} · 1 / ${size}$`));
-  await p.evaluate(() => { for (let i = 0; i < 400 && Progress.state.session; i++) { [...testContent.querySelectorAll("button")].find(b => b.textContent === "Reveal answer").click(); [...testContent.querySelectorAll("button")].find(b => b.textContent === (Progress.state.session.pos % 5 ? "I knew it" : "I didn't know it")).click(); } });
+  await p.evaluate(async () => { const wait = async () => { while (Progress.state.session && !shown) await new Promise(r => setTimeout(r)); }; for (let i = 0; i < 400 && Progress.state.session; i++) { [...testContent.querySelectorAll("button")].find(b => b.textContent === "Reveal answer").click(); [...testContent.querySelectorAll("button")].find(b => b.textContent === (Progress.state.session.pos % 5 ? "I knew it" : "I didn't know it")).click(); await wait(); } });
+  await p.waitForFunction(() => counter.textContent === "Review complete");
   assert.match(await p.textContent("#testContent"), new RegExp(`${size * .8} knew it · ${size * .2} to practise`));
   const r = (await saved(p)).reviews; ids.slice(0, size).forEach((id, i) => assert.equal(r[id].tier, i % 5 ? tier + 1 : 1));
   assert.ok(ids.slice(size).every(i => r[i].tier === 4));
@@ -194,6 +195,18 @@ T("13. two open tabs never overwrite each other or mark the wrong card", async t
   await a.bringToFront(); await a.waitForTimeout(200);
   if (await a.locator('text="I knew it"').count()) await a.click('text="I knew it"');
   const s = await saved(a); assert.equal(Object.keys(s.reviews).length, 11); assert.equal(s.session.pos, 11); assert.match(await a.textContent("#counter"), /12 \/ 30/);
+}),
+T("15. Save button confirms only when results are really stored", async t => {
+  const p = await t.page(); await p.click("#start"); await answer(p, true); await p.waitForFunction(() => /2 \/ 30/.test(counter.textContent));
+  await p.click("#save"); await p.waitForFunction(() => /✓ Saved · 1 cards/.test(saveResult.textContent));
+  await p.evaluate(() => { indexedDB.open = () => { throw Error("blocked"); }; });
+  await p.click("#save"); await p.waitForFunction(() => /Could not confirm/.test(saveResult.textContent));
+}),
+T("16. answers survive even if the main save never reached the disk", async t => {
+  const p = await t.page(); await p.click("#start"); await answer(p, true); await p.waitForFunction(() => /2 \/ 30/.test(counter.textContent));
+  const behind = JSON.stringify(await saved(p)); await answer(p, false); await p.waitForFunction(() => /3 \/ 30/.test(counter.textContent));
+  await put(p, behind); await p.reload(); await ready(p);   // what a sudden close leaves behind
+  assert.match(await p.textContent("#total"), /2 reviewed/); assert.equal(await p.isVisible("#test"), true); assert.match(await p.textContent("#counter"), /3 \/ 30/);
 }),
 T("14. Missed and Starred lists work and studying does not change results", async t => {
   const p = await seed(t, full({ ...make(3, 1, { missed: true }), ...make(4, 2, {}, 3) })), before = (await saved(p)).reviews;

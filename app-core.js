@@ -29,6 +29,7 @@ const Progress = (() => {
 
   let state = empty();
   let writeFailed = false;
+  let stored = Promise.resolve();
 
   function validReview(r) {
     return isObject(r) && Number.isInteger(r.tier) && r.tier >= 1 && r.tier <= 4;
@@ -112,7 +113,8 @@ const Progress = (() => {
   async function writeMirror(snapshot) {
     const db = await openMirror();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(MIRROR_STORE, "readwrite"), store = tx.objectStore(MIRROR_STORE);
+      // strict = on disk before "complete"; iPhone can end the app at any moment
+      const tx = db.transaction(MIRROR_STORE, "readwrite", { durability: "strict" }), store = tx.objectStore(MIRROR_STORE);
       const q = store.get(KEY);
       q.onsuccess = () => {   // never replace a fuller copy with an emptier one
         const before = isObject(q.result) ? clean(q.result).state : null;
@@ -126,6 +128,7 @@ const Progress = (() => {
   const within = (ms, promise) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(Error("timeout")), ms))]);
 
   function write(next) {
+    next.savedAt = Date.now();
     state = next;
     try {
       const raw = JSON.stringify(next);
@@ -133,16 +136,17 @@ const Progress = (() => {
       if (localStorage.getItem(KEY) !== raw) throw Error("Save did not verify");
       writeFailed = false;
     } catch (e) { writeFailed = true; }
-    return writeMirror(copy(next)).catch(() => {});
+    stored = writeMirror(copy(next)).catch(() => {});
+    return stored;
   }
   // What is stored now, combined with what this page knows.
   function latest() {
     let raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { writeFailed = true; }
-    const stored = parse(raw);
-    if (stored.damaged) keepUnreadable(raw);   // throws if the copy cannot be kept
-    if (!stored.state) return copy(state);
-    const next = stored.state;
+    const found = parse(raw);
+    if (found.damaged) keepUnreadable(raw);   // throws if the copy cannot be kept
+    if (!found.state) return copy(state);
+    const next = found.state;
     merge(next, state.reviews);
     if (writeFailed) { next.focus = state.focus.slice(); next.session = copy(state.session); }
     return next;
@@ -176,7 +180,7 @@ const Progress = (() => {
       if (mirror) {
         const m = merge(next, mirror.reviews);
         recovered = m.added + m.updated;
-        if (!main.state) { next.focus = mirror.focus; next.session = mirror.session; }
+        if (!main.state || (mirror.savedAt || 0) > (next.savedAt || 0)) { next.focus = mirror.focus; next.session = mirror.session; }
       }
       let old = {};
       try { old = fromOldFormat(JSON.parse(oldRaw || "{}")); }
@@ -188,7 +192,7 @@ const Progress = (() => {
         warnings.push(countSeen(next)
           ? "Part of your saved progress was damaged. " + countSeen(next) + " card results were recovered." + (keptCopy ? " A copy of the damaged save was kept." : "")
           : "Your saved progress could not be read, and no backup was found in this browser. " + (keptCopy ? "The unreadable save has been kept, not deleted. " : "") + "If you have a backup file, choose Restore progress below.");
-      } else if (recovered) notes.push("Recovered " + recovered + " card results from the backup copy on this device.");
+      } else if (recovered && !main.state) notes.push("Recovered " + recovered + " card results from the backup copy on this device.");
       if (fromOld) notes.push("Recovered " + fromOld + " card results from an earlier version of this app.");
       if ((recovered || fromOld || (main.damaged && countSeen(next))) && keptCopy) await within(2500, write(copy(next))).catch(() => {});
       else if (main.state && !main.damaged) writeMirror(copy(next)).catch(() => {});
@@ -208,6 +212,20 @@ const Progress = (() => {
       if (change(next) === false) { state = next; return false; }
       write(next);
       return true;
+    },
+
+    /* Resolves once the last change is on disk. localStorage alone is written to
+       disk a little later, and is lost if the app is closed first. */
+    whenStored: () => within(1500, stored).catch(() => {}),
+
+    /* Saves again and reads it back from disk. true only if every result is really there. */
+    async saveNow() {
+      this.update(() => {});
+      await this.whenStored();
+      try {
+        const disk = await within(2500, readMirror());
+        return !!disk && Object.entries(state.reviews).every(([id, r]) => disk.reviews[id] && disk.reviews[id].tier === r.tier && disk.reviews[id].at === r.at);
+      } catch (e) { return false; }
     },
 
     askToKeep() {
