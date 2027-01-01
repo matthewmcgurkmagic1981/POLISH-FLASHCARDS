@@ -1531,5 +1531,61 @@ window.POLISH_CARDS = [
     "en": "After work I go for a walk.",
     "pl": "Po pracy idę na spacer.",
     "pron": ""
+  },
+  {
+    "id": "routine-learning-polish-20270101",
+    "topic": "Daily Routines",
+    "en": "I am learning Polish.",
+    "pl": "Uczę się polskiego.",
+    "pron": "OO-cheh shyeh pol-SKYEH-goh"
+  },
+  {
+    "id": "routine-reading-book-20270101",
+    "topic": "Daily Routines",
+    "en": "I am reading a book.",
+    "pl": "Czytam książkę.",
+    "pron": "CHIH-tam KSHYONSH-keh"
+  },
+  {
+    "id": "routine-watching-film-20270101",
+    "topic": "Daily Routines",
+    "en": "I am watching a film.",
+    "pl": "Oglądam film.",
+    "pron": "oh-GLON-dam film"
+  },
+  {
+    "id": "routine-listening-music-20270101",
+    "topic": "Daily Routines",
+    "en": "I am listening to music.",
+    "pl": "Słucham muzyki.",
+    "pron": "SWOO-kham MOO-zih-kee"
+  },
+  {
+    "id": "routine-study-everyday-20270101",
+    "topic": "Daily Routines",
+    "en": "I study every day.",
+    "pl": "Uczę się codziennie.",
+    "pron": "OO-cheh shyeh tsoh-DJEN-nyeh"
+  },
+  {
+    "id": "routine-reading-verb-20270101",
+    "topic": "Daily Routines",
+    "en": "I read / I am reading.",
+    "pl": "Czytam.",
+    "pron": "CHIH-tam"
+  },
+  {
+    "id": "routine-book-object-20270101",
+    "topic": "Daily Routines",
+    "en": "A book (as in: I am reading a book).",
+    "pl": "Książkę.",
+    "pron": "KSHYONSH-keh"
+  },
+  {
+    "id": "routine-everyday-word-20270101",
+    "topic": "Daily Routines",
+    "en": "Every day.",
+    "pl": "Codziennie.",
+    "pron": "tsoh-DJEN-nyeh"
   }
 ];
