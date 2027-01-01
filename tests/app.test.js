@@ -155,7 +155,7 @@ T("9. tracker shows correct card count and separate learning stages", async t =>
   assert.deepEqual(n, { cardTotal: "227", reviewed: "22", independent: "15", prompted: "2", weak: "4", mastered: "3" });
   assert.equal(await p.locator(".session").count(), 4); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }),
-...[[1, 30], [2, 50], [3, 50]].map(([tier, size]) => T(`10. section ${tier}: starts at ${size}, promotes known, returns missed`, async t => {
+...[[1, 30], [2, 60], [3, 60]].map(([tier, size]) => T(`10. section ${tier}: starts at ${size}, promotes known, returns missed`, async t => {
   const start = n => full({ ...make(227, 4), ...make(n, tier) });
   const p = await seed(t, start(size - 1)); assert.equal(await p.isDisabled("#start"), true);
   await put(p, start(size)); await p.reload(); await ready(p); assert.equal(await p.isDisabled("#start"), false);
@@ -166,8 +166,8 @@ T("9. tracker shows correct card count and separate learning stages", async t =>
   assert.ok(ids.slice(size).every(i => r[i].tier === 4));
 })),
 T("10b. a half-finished review from the previous version continues", async t => {
-  const p = await seed(t, full(make(60, 2), { tier: 2, ids: ids.slice(0, 60), pos: 25, known: 25, missed: 0 }));
-  await p.click("#start"); assert.match(await p.textContent("#counter"), /26 \/ 60/);
+  const p = await seed(t, full(make(50, 2), { tier: 2, ids: ids.slice(0, 50), pos: 25, known: 25, missed: 0 }));
+  await p.click("#start"); assert.match(await p.textContent("#counter"), /26 \/ 50/);
 }),
 T("11. failed, broken and offline updates keep cards and progress", async t => {
   const p = await t.page(); await p.click("#start"); await answer(p, true); const before = await saved(p);
