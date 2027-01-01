@@ -84,12 +84,14 @@ window.POLISH_ROADMAP = {
       "independent": [
         "Idę spać; Wieczorem idę spać.",
         "Rano idę na spacer; Po pracy idę na spacer (after earlier correction).",
-        "Po pracy robię zakupy; Po południu robię zakupy (after initial prompting).",
         "Rano piję kawę i jem śniadanie. Potem zaczynam pracę.",
         "Wieczorem uczę się polskiego.",
-        "Wieczorem czytam książkę (after word-by-word teaching).",
         "Wieczorem oglądam film.",
         "Rano słucham muzyki; Wieczorem słucham muzyki."
+      ],
+      "prompted": [
+        "Po pracy robię zakupy; Po południu robię zakupy (after initial prompting).",
+        "Wieczorem czytam książkę (after word-by-word teaching)."
       ],
       "practice": [
         "Uczę się polskiego; Czytam książkę; Oglądam film; Słucham muzyki; Uczę się codziennie — introduced and practised, none yet mastered through delayed recall.",
