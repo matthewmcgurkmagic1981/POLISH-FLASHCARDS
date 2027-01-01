@@ -1,6 +1,6 @@
 window.POLISH_ROADMAP = {
   "updated": "2026-12-31",
-  "target": "2027-03-01",
+  "target": "2027-03-31",
   "stage": "Building everyday foundations",
   "next": "Consolidate daily routines: finishing work, going home, going to bed, walking and shopping. Keep practising familiar phrases in conversation.",
   "milestones": [
@@ -26,8 +26,15 @@ window.POLISH_ROADMAP = {
       "detail": "Practise listening and responding, everyday needs, describing experiences and plans; combine familiar language naturally."
     },
     {
-      "label": "1 March",
-      "date": "2027-03-01",
+      "label": "March",
+      "date": "2027-03-31",
+      "title": "Real-world confidence",
+      "status": "upcoming",
+      "detail": "Strengthen spoken recall, everyday listening, reading and short written messages; practise practical situations and revisit weak areas."
+    },
+    {
+      "label": "31 March",
+      "date": "2027-03-31",
       "title": "A2 readiness check",
       "status": "goal",
       "detail": "Assess speaking, listening, reading and writing against simple everyday tasks. Target date, not a guaranteed qualification."
