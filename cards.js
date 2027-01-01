@@ -1463,6 +1463,27 @@ window.POLISH_CARDS = [
     "pron": "KAH-vah chih her-BAH-tah"
   },
   {
+    "id": "routine-finish-work",
+    "topic": "Daily Routines",
+    "en": "I finish work.",
+    "pl": "Kończę pracę.",
+    "pron": ""
+  },
+  {
+    "id": "routine-go-home",
+    "topic": "Daily Routines",
+    "en": "I go home.",
+    "pl": "Idę do domu.",
+    "pron": ""
+  },
+  {
+    "id": "routine-after-work-home",
+    "topic": "Daily Routines",
+    "en": "After work I go home.",
+    "pl": "Po pracy idę do domu.",
+    "pron": ""
+  },
+  {
     "id": "routine-get-up",
     "topic": "Daily Routines",
     "en": "I get up.",
