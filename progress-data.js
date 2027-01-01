@@ -1,8 +1,8 @@
 window.POLISH_ROADMAP = {
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "target": "2027-03-31",
   "stage": "Building everyday foundations",
-  "next": "Consolidate daily routines: finishing work, going home, going to bed, walking and shopping. Keep practising familiar phrases in conversation.",
+  "next": "Drill the Jan 1 expressions individually and through delayed English-to-Polish recall: czytam, książkę, codziennie, robię zakupy; continue listening/music/film phrases. Every lesson must also introduce at least 5 new expressions, with full teaching and retention checks.",
   "milestones": [
     {
       "label": "December",
@@ -59,7 +59,7 @@ window.POLISH_ROADMAP = {
     {
       "title": "Daily routines",
       "status": "practising",
-      "detail": "Morning, afternoon and evening routines; connected sentences are emerging."
+      "detail": "Morning and evening routines are forming; Jan 1 added learning Polish, reading, watching film, listening to music and 'every day'. These are introduced/practised, not mastered."
     },
     {
       "title": "Listening & interaction",
@@ -78,6 +78,28 @@ window.POLISH_ROADMAP = {
     }
   ],
   "recent": [
+    {
+      "date": "2027-01-01",
+      "heading": "Daily activities — new expressions and targeted review",
+      "independent": [
+        "Idę spać; Wieczorem idę spać.",
+        "Rano idę na spacer; Po pracy idę na spacer (after earlier correction).",
+        "Po pracy robię zakupy; Po południu robię zakupy (after initial prompting).",
+        "Rano piję kawę i jem śniadanie. Potem zaczynam pracę.",
+        "Wieczorem uczę się polskiego.",
+        "Wieczorem czytam książkę (after word-by-word teaching).",
+        "Wieczorem oglądam film.",
+        "Rano słucham muzyki; Wieczorem słucham muzyki."
+      ],
+      "practice": [
+        "Uczę się polskiego; Czytam książkę; Oglądam film; Słucham muzyki; Uczę się codziennie — introduced and practised, none yet mastered through delayed recall.",
+        "Codziennie / uczę się codziennie — pronunciation and guided repetition; independent delayed recall not demonstrated.",
+        "Czytam and książkę — required explicit sound/word breakdown before sentence practice.",
+        "Robię zakupy — initially forgotten; improved with multi-context drills, still prioritize later review.",
+        "Wstaję and pracuję — required correction before successful repetition.",
+        "Teaching rule: explain spelling, meaning, phonetics and stress for each new difficult word, drill word/phrase/sentence, then test independent and delayed recall before advancing. One accurate repetition is not mastery. At least five new expressions every lesson alongside review; tutor leads."
+      ]
+    },
     {
       "date": "2026-12-31",
       "heading": "Daily activities",
